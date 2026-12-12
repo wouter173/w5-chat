@@ -8,25 +8,25 @@ RUN apt-get update \
   libsqlite3-dev \
   && rm -rf /var/lib/apt/lists/*
 
-
 WORKDIR /app
 
-RUN npm install -g turbo@2 pnpm@12.18.0
+RUN npm install -g turbo@2 pnpm@12.21.0
 
-# builder
 FROM base AS builder
 COPY . .
 
 RUN turbo prune @w5-chat/server --docker
 
-# installer
-FROM base AS runner
 
+FROM base AS installer
 COPY --from=builder /app/out/json/ .
-RUN pnpm install --frozen-lockfile
-
+RUN pnpm install --prod --frozen-lockfile
 COPY --from=builder /app/out/full/ .
 
-RUN  pnpm turbo run build
+FROM node:26-slim AS runner
+WORKDIR /app
 
-CMD ["pnpm", "start"]
+ENV NODE_ENV=production
+
+COPY --from=installer /app/ .
+CMD ["node", "apps/server/src/index.ts"]
