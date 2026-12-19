@@ -1,4 +1,4 @@
-FROM node:26-slim AS base
+FROM node:26.15.1-slim AS base
 RUN apt-get update \
   && apt-get install -y \
   python3 \
@@ -23,7 +23,7 @@ COPY --from=builder /app/out/json/ .
 RUN pnpm install --prod --frozen-lockfile
 COPY --from=builder /app/out/full/ .
 
-FROM node:26-slim AS runner
+FROM node:26.15.1-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
